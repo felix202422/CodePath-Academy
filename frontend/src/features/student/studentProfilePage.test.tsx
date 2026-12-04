@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
@@ -120,10 +120,14 @@ describe('student profile page', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Account details' })).toBeInTheDocument();
-    expect(screen.getByText(studentSession.fullName)).toBeInTheDocument();
-    expect(screen.getByText(studentSession.email)).toBeInTheDocument();
-    expect(screen.getByText('Student')).toBeInTheDocument();
-    expect(screen.getByText('Active')).toBeInTheDocument();
+    // Scoped to the card: the shell's user chip also shows the session name and role.
+    const details = screen.getByRole('heading', { name: 'Account details' }).parentElement;
+    expect(details).not.toBeNull();
+    const card = within(details as HTMLElement);
+    expect(card.getByText(studentSession.fullName)).toBeInTheDocument();
+    expect(card.getByText(studentSession.email)).toBeInTheDocument();
+    expect(card.getByText('Student')).toBeInTheDocument();
+    expect(card.getByText('Active')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Change password' })).toBeInTheDocument();
     // The Phase 3 placeholder copy must be gone for good.
     expect(screen.queryByText(/delivers this screen/)).toBeNull();

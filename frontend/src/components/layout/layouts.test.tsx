@@ -151,6 +151,41 @@ describe('AdminLayout', () => {
   });
 });
 
+describe('left sidebar shell', () => {
+  it('exposes the signed-in navigation as a sidebar landmark with the brand', async () => {
+    mockAnonymousSession();
+    renderShell(StudentLayout, '/student');
+
+    const sidebar = await screen.findByRole('complementary', { name: 'Sidebar' });
+    expect(
+      within(sidebar).getByRole('link', { name: 'CP CodePath Academy home' }),
+    ).toBeInTheDocument();
+
+    const nav = within(sidebar).getByRole('navigation', { name: 'Primary' });
+    expect(within(nav).getByRole('link', { name: 'Dashboard' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'My learning' })).toBeInTheDocument();
+    // Nav icons are decorative — labels carry the accessible name.
+    for (const icon of nav.querySelectorAll('svg')) {
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
+    }
+  });
+
+  it('keeps the top bar to utilities: theme toggle and sign out, no nav duplication', async () => {
+    mockAnonymousSession();
+    renderShell(AdminLayout, '/admin');
+
+    const sidebar = await screen.findByRole('complementary', { name: 'Sidebar' });
+    expect(within(sidebar).getByText('Administration')).toBeInTheDocument();
+    // Sign out lives once in the top bar and once in the closed-until-opened
+    // mobile panel — never repeated in the sidebar itself.
+    expect(within(sidebar).queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Sign out' })).toHaveLength(1);
+    expect(
+      screen.getByRole('button', { name: 'Switch to dark mode' }),
+    ).toBeInTheDocument();
+  });
+});
+
 /**
  * Phase 10 responsive contract: every shell shares one disclosure pattern on
  * small screens — a toggle wired to the panel through aria-expanded and

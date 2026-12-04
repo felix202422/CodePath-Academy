@@ -179,5 +179,15 @@ All notable changes to CodePath-Academy are documented here. Format follows
   Accounts and content counter boxes, a Recent activity box wrapping the
   audit list with its view-all control, and a Quick actions sidebar.
   Every number stays a live API count — no placeholder or invented stats.
+- Left-sidebar application shell for both signed-in roles: the top bar's
+  navigation moved into a persistent `aside` landmark (brand, `aria-label="Primary"`
+  vertical nav with decorative icons, admin role-badge footer) on wide screens,
+  replacing `AppHeader.tsx`; the slim top bar now carries only the hamburger,
+  the mobile brand, the theme toggle, the signed-in user chip (avatar initial +
+  real name + role), and Sign out. Small screens keep the Phase 10 disclosure
+  (`Primary mobile` panel, `site-nav-panel`, aria-expanded/aria-controls) with
+  the same links and actions. Layout only — server-side authorization is
+  unchanged; contract covered by two new `layouts.test.tsx` cases and two
+  existing assertions scoped to their cards so the user chip cannot collide.
 
 [Unreleased]: https://github.com/felix202422/CodePath-Academy/commits/main

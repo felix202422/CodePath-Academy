@@ -1362,7 +1362,8 @@ describe('AdminAuditPage', () => {
       await screen.findByText('POST /api/v1/admin/students/{id}/suspend'),
     ).toBeInTheDocument();
     expect(screen.getByText('POST /api/v1/admin/announcements')).toBeInTheDocument();
-    expect(screen.getAllByText('Ada Admin')).toHaveLength(2);
+    // Scoped to the table: the shell's user chip also shows the session name.
+    expect(within(screen.getByRole('table')).getAllByText('Ada Admin')).toHaveLength(2);
 
     await user.selectOptions(screen.getByLabelText('Filter by surface'), 'students');
 
