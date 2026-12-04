@@ -1194,6 +1194,20 @@ describe('AdminDashboardPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('admin@example.com')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View full audit log' })).toBeInTheDocument();
+
+    // EduAdmin-style widget boxes: titled sections plus a quick-actions sidebar.
+    expect(screen.getByRole('heading', { name: 'Review queues' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Accounts and content' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Recent activity' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Quick actions' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Review registrations' })).toHaveAttribute(
+      'href',
+      '/admin/students',
+    );
+    expect(screen.getByRole('link', { name: 'Audit trail' })).toHaveAttribute(
+      'href',
+      '/admin/audit',
+    );
   });
 });
 

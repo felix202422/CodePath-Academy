@@ -248,6 +248,20 @@ describe('student learning dashboard and outline', () => {
     );
     expect(screen.getByRole('progressbar', { name: `${course.courseTitle} progress` }))
       .toHaveAttribute('aria-valuenow', '50');
+
+    // EduAdmin-style widget boxes: My Courses, completion bars, notices sidebar.
+    expect(screen.getByRole('heading', { name: 'My Courses' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Course completion' })).toBeInTheDocument();
+    expect(screen.getAllByText(course.courseTitle).length).toBeGreaterThan(0);
+    expect(screen.getByText('50% complete')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Lessons' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Notices' })).toBeInTheDocument();
+    expect(screen.getByText('Platform maintenance window')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View all announcements' })).toHaveAttribute(
+      'href',
+      '/student/announcements',
+    );
+    expect(screen.getByRole('heading', { name: 'Quick links' })).toBeInTheDocument();
   });
 
   it('renders only the ordered published lesson outline and per-lesson status', async () => {

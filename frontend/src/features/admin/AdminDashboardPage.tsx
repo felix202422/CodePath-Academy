@@ -3,6 +3,7 @@ import {
   BookOpen,
   ClipboardList,
   GraduationCap,
+  Mail,
   Megaphone,
   Route,
   UserCheck,
@@ -10,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 import { usePageMeta } from '../../lib/pageMeta';
-import { Card } from '../../components/ui/Card';
+import { DashboardBox } from '../../components/ui/DashboardBox';
 import { AdminQueryState } from './AdminQueryState';
 import { useAdminDashboard, type AdminDashboardResponse } from './adminApi';
 import { formatDateTime } from './statusUi';
@@ -23,6 +24,7 @@ interface StatCardProps {
   tone: string;
 }
 
+/** EduAdmin-style counter card: icon, label, and one live number. */
 function StatCard({ icon: Icon, label, value, to, tone }: StatCardProps) {
   const body = (
     <>
@@ -36,7 +38,7 @@ function StatCard({ icon: Icon, label, value, to, tone }: StatCardProps) {
     </>
   );
   return (
-    <Card className="flex items-center gap-4 transition-all duration-200 hover:border-accent-300 hover:shadow-md">
+    <div className="flex items-center gap-4 rounded-lg border border-slate-200 bg-surface p-5 shadow-sm transition-all duration-200 hover:border-accent-300 hover:shadow-md">
       {to ? (
         <Link to={to} className="flex items-center gap-4 focus-visible:outline-2 focus-visible:outline-accent-500">
           {body}
@@ -44,7 +46,7 @@ function StatCard({ icon: Icon, label, value, to, tone }: StatCardProps) {
       ) : (
         body
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -57,7 +59,7 @@ function AuditList({ entries }: { entries: AdminDashboardResponse['recentAudit']
     );
   }
   return (
-    <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-surface">
+    <ul className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-surface">
       {entries.map((entry) => (
         <li key={entry.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
           <div className="min-w-0">
@@ -81,13 +83,25 @@ function AuditList({ entries }: { entries: AdminDashboardResponse['recentAudit']
   );
 }
 
-/** Administrator home: live queue/account/content counts plus recent activity. */
+const QUICK_ACTIONS = [
+  { to: '/admin/students', label: 'Review registrations', Icon: ClipboardList },
+  { to: '/admin/enrollments', label: 'Review enrollments', Icon: UserCheck },
+  { to: '/admin/courses', label: 'Manage courses', Icon: BookOpen },
+  { to: '/admin/messages', label: 'Contact messages', Icon: Mail },
+  { to: '/admin/audit', label: 'Audit trail', Icon: Activity },
+] as const;
+
+/**
+ * EduAdmin-style administrator home: counter boxes for queues and content,
+ * a recent-activity box with the audit list, plus a quick-actions sidebar —
+ * every number counted live from the platform's records.
+ */
 export function AdminDashboardPage() {
   usePageMeta({ title: 'Admin Dashboard', noindex: true });
   const dashboard = useAdminDashboard();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <header>
         <p className="text-xs font-bold tracking-[0.14em] text-accent-700 uppercase">
           Administration
@@ -99,91 +113,113 @@ export function AdminDashboardPage() {
         </p>
       </header>
 
-      <AdminQueryState
-        query={dashboard}
-        loadingLabel="Loading dashboard…"
-        subject="dashboard"
-      >
-        {(data) => (
-          <>
-            <section aria-label="Review queues" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <StatCard
-                icon={ClipboardList}
-                label="Pending registrations"
-                value={data.pendingRegistrations}
-                to="/admin/students"
-                tone="bg-amber-50 text-amber-700"
-              />
-              <StatCard
-                icon={UserCheck}
-                label="Pending enrollments"
-                value={data.pendingEnrollments}
-                to="/admin/enrollments"
-                tone="bg-blue-50 text-blue-700"
-              />
-              <StatCard
-                icon={Megaphone}
-                label="Published announcements"
-                value={data.publishedAnnouncements}
-                to="/admin/announcements"
-                tone="bg-accent-50 text-accent-700"
-              />
-            </section>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <AdminQueryState
+            query={dashboard}
+            loadingLabel="Loading dashboard…"
+            subject="dashboard"
+          >
+            {(data) => (
+              <>
+                <DashboardBox title="Review queues">
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard
+                      icon={ClipboardList}
+                      label="Pending registrations"
+                      value={data.pendingRegistrations}
+                      to="/admin/students"
+                      tone="bg-amber-50 text-amber-700"
+                    />
+                    <StatCard
+                      icon={UserCheck}
+                      label="Pending enrollments"
+                      value={data.pendingEnrollments}
+                      to="/admin/enrollments"
+                      tone="bg-blue-50 text-blue-700"
+                    />
+                    <StatCard
+                      icon={Megaphone}
+                      label="Published announcements"
+                      value={data.publishedAnnouncements}
+                      to="/admin/announcements"
+                      tone="bg-accent-50 text-accent-700"
+                    />
+                  </div>
+                </DashboardBox>
 
-            <section aria-label="Accounts and content" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard
-                icon={GraduationCap}
-                label="Active students"
-                value={data.activeStudents}
-                to="/admin/students"
-                tone="bg-green-50 text-green-700"
-              />
-              <StatCard
-                icon={UserX}
-                label="Suspended students"
-                value={data.suspendedStudents}
-                to="/admin/students"
-                tone="bg-red-50 text-red-700"
-              />
-              <StatCard
-                icon={BookOpen}
-                label="Published courses"
-                value={data.publishedCourses}
-                to="/admin/courses"
-                tone="bg-green-50 text-green-700"
-              />
-              <StatCard
-                icon={Route}
-                label="Published paths"
-                value={data.publishedPaths}
-                to="/admin/courses"
-                tone="bg-green-50 text-green-700"
-              />
-            </section>
+                <DashboardBox title="Accounts and content">
+                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <StatCard
+                      icon={GraduationCap}
+                      label="Active students"
+                      value={data.activeStudents}
+                      to="/admin/students"
+                      tone="bg-green-50 text-green-700"
+                    />
+                    <StatCard
+                      icon={UserX}
+                      label="Suspended students"
+                      value={data.suspendedStudents}
+                      to="/admin/students"
+                      tone="bg-red-50 text-red-700"
+                    />
+                    <StatCard
+                      icon={BookOpen}
+                      label="Published courses"
+                      value={data.publishedCourses}
+                      to="/admin/courses"
+                      tone="bg-green-50 text-green-700"
+                    />
+                    <StatCard
+                      icon={Route}
+                      label="Published paths"
+                      value={data.publishedPaths}
+                      to="/admin/courses"
+                      tone="bg-green-50 text-green-700"
+                    />
+                  </div>
+                </DashboardBox>
 
-            <section aria-labelledby="recent-activity-heading" className="space-y-4">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <h2 id="recent-activity-heading" className="flex items-center gap-2 text-xl font-semibold text-navy-950">
-                    <Activity className="size-5 text-accent-700" aria-hidden="true" />
-                    Recent activity
-                  </h2>
-                  <p className="mt-1 text-sm text-ink-muted">
+                <DashboardBox
+                  title="Recent activity"
+                  action={(
+                    <Link
+                      to="/admin/audit"
+                      className="text-sm font-semibold text-accent-700 hover:underline"
+                    >
+                      View full audit log
+                    </Link>
+                  )}
+                >
+                  <p className="mb-3 text-sm text-ink-muted">
                     The last {data.recentAudit.length} recorded administrative actions.
                   </p>
-                </div>
-                <Link
-                  to="/admin/audit"
-                  className="text-sm font-semibold text-accent-700 hover:underline"
-                >
-                  View full audit log
-                </Link>
-              </div>
-              <AuditList entries={data.recentAudit} />
-            </section>
-          </>
-        )}
-      </AdminQueryState>
+                  <AuditList entries={data.recentAudit} />
+                </DashboardBox>
+              </>
+            )}
+          </AdminQueryState>
+        </div>
+
+        <aside className="space-y-6">
+          <DashboardBox title="Quick actions">
+            <ul className="space-y-1">
+              {QUICK_ACTIONS.map(({ to, label, Icon }) => (
+                <li key={to}>
+                  <Link
+                    to={to}
+                    className="flex items-center gap-3 rounded-md px-2 py-2 text-sm font-medium text-ink transition-colors hover:bg-accent-50 hover:text-accent-700 focus-visible:outline-2 focus-visible:outline-accent-500"
+                  >
+                    <Icon className="size-4 text-accent-700" aria-hidden="true" />
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </DashboardBox>
+        </aside>
+      </div>
     </div>
   );
 }

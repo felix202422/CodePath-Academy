@@ -1,10 +1,15 @@
 import type { HTMLAttributes } from 'react';
 import { cn } from '../../lib/cn';
 
-export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  /** Body padding on/off; widget boxes turn it off to pad sections themselves. */
+  padded?: boolean;
+}
+
+export function Card({ className, padded = true, ...rest }: CardProps) {
   return (
     <div
-      className={cn('rounded-lg border border-slate-200 bg-surface p-5 shadow-sm', className)}
+      className={cn('rounded-lg border border-slate-200 bg-surface shadow-sm', padded && 'p-5', className)}
       {...rest}
     />
   );

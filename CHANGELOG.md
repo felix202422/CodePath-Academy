@@ -166,5 +166,18 @@ All notable changes to CodePath-Academy are documented here. Format follows
   ride the standard `ApiError` contract. Covered by `ChangePasswordApiTest`
   (7) and `studentProfilePage.test.tsx` (6); the unused `PlaceholderPage`
   component was removed.
+- EduAdmin-style dashboard restyle for both dashboards (colors unchanged):
+  the student (`/student`) and admin (`/admin`) homes now follow the EduAdmin
+  LMS widget layout — titled boxes with right-aligned header controls (new
+  shared `components/ui/DashboardBox.tsx`), counter cards, and a
+  main-column + sidebar grid — using only the existing navy/accent palette.
+  Student: learning-totals counters (approved courses, total lessons,
+  lessons completed, overall progress), a My Courses grid, per-course
+  Course completion bars, a continue-lesson Lessons list with last-opened
+  dates, a Notices sidebar fed by the student announcements feed (hidden
+  honestly when unavailable), and Quick links. Admin: Review queues and
+  Accounts and content counter boxes, a Recent activity box wrapping the
+  audit list with its view-all control, and a Quick actions sidebar.
+  Every number stays a live API count — no placeholder or invented stats.
 
 [Unreleased]: https://github.com/felix202422/CodePath-Academy/commits/main
